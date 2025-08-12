@@ -2,12 +2,13 @@
  * @file
  * @author Pierre Kancir <pierre.kancir.emn@gmail.com>
  * @author Jonas Withelm <IAV GmbH>
- * 
+ *
  * @section DESCRIPTION
  *
  * ArduPilot DataFlash binaries loader for Plotjuggler.
- * This load and decode ArduPilot DataFlash binaries to extract logging information in readable and plotable state.
- * The logic is derived from Dronekit-La software (https://github.com/dronekit/dronekit-la).
+ * This load and decode ArduPilot DataFlash binaries to extract logging
+ * information in readable and plotable state. The logic is derived from
+ * Dronekit-La software (https://github.com/dronekit/dronekit-la).
  *
  */
 
@@ -15,18 +16,19 @@
 
 #include <QObject>
 #include <QtPlugin>
-#include "PlotJuggler/dataloader_base.h"
+
 #include "logformat.h"
+
+#include "PlotJuggler/dataloader_base.h"
 
 using namespace PJ;
 
-class DataLoadAPBIN : public DataLoader
-{
+class DataLoadAPBIN : public DataLoader {
   Q_OBJECT
   Q_PLUGIN_METADATA(IID "facontidavide.PlotJuggler3.DataLoader")
   Q_INTERFACES(PJ::DataLoader)
 
-public:
+ public:
   DataLoadAPBIN();
   virtual const std::vector<const char*>& compatibleFileExtensions() const override;
 
@@ -34,16 +36,11 @@ public:
 
   ~DataLoadAPBIN() override = default;
 
-  virtual const char* name() const override
-  {
-    return "ArduPilot Bin";
-  }
+  virtual const char* name() const override { return "ArduPilot Bin"; }
 
-protected:
-
-private:
+ protected:
+ private:
   std::vector<const char*> extensions;
-
 
   // message_data holds the data of a message for each timestamp
   //  - std::string:  field name (label)
@@ -56,35 +53,29 @@ private:
   //  - value:  message_data
   std::map<std::string, std::map<int8_t, message_data>> messages_map;
 
-
   // multipliers and units from MULT and UNIT messages
   std::map<char, double> multipliers;
   std::map<char, std::string> units;
 
-
   // format (FMT) and format unit (FMTU) handling variables
   static constexpr uint16_t MAX_FORMATS = 256;
-  struct log_Format formats[MAX_FORMATS] = {};            // FMT
-  struct log_Format_Units format_units[MAX_FORMATS] = {}; // FMTU
+  struct log_Format formats[MAX_FORMATS] = {};             // FMT
+  struct log_Format_Units format_units[MAX_FORMATS] = {};  // FMTU
 
-  bool has_fmt[MAX_FORMATS] = {false};    // indicator, if FMT for a given message id exists
-  bool has_fmtu[MAX_FORMATS] = {false};   // indicator, if FMTU for a given message id exists
-
+  bool has_fmt[MAX_FORMATS] = {false};   // indicator, if FMT for a given message id exists
+  bool has_fmtu[MAX_FORMATS] = {false};  // indicator, if FMTU for a given message id exists
 
   // instance handling variables
   bool has_instance[MAX_FORMATS] = {false};     // indicator, if a message contains intances
   int instance_idx[MAX_FORMATS] = {-1};         // index of field, which contains the instance number
   uint32_t instance_offset[MAX_FORMATS] = {0};  // byte-offset of field, which containts the instance number
 
-
   // message name <-> message id mapping
   std::string msg_id2name[MAX_FORMATS] = {};
   std::map<std::string, uint8_t> msg_name2id;
 
-
   // field name <-> field idx mapping
   std::map<std::string, std::map<std::string, uint8_t>> field_name2idx;
-
 
   // fill the message_data for a message according to the message format
   void handle_message_received(const struct log_Format& fmt, const uint8_t* msg);
