@@ -15,7 +15,7 @@
 #include "dataload_apbin.h"
 
 #include <array>
-#include <chrono>
+#include <chrono>  // IWYU pragma: keep
 
 #include <QDateTime>
 #include <QDebug>
@@ -33,7 +33,7 @@
 // #define DEBUG_UNITS
 
 // Config
-// #define LABEL_WITH_UNIT
+#define LABEL_WITH_UNIT
 
 bool is_nearly(double val, int val2) {
   const double epsilon = 1e-10;
@@ -138,8 +138,7 @@ bool DataLoadAPBIN::readDataFromFile(FileLoadInfo* info, PlotDataMapRef& plot_da
         break;
       }
 
-      // extract the message-id for which the FMT-message is defined and store
-      // FMT
+      // extract the message-id for which the FMT-message is defined and store FMT
       const uint8_t msg_id = ((struct log_Format*)(&(buf[total_bytes_used])))->type;
       has_fmt[msg_id] = true;
       struct log_Format& fmt = formats[msg_id];
@@ -239,8 +238,7 @@ bool DataLoadAPBIN::readDataFromFile(FileLoadInfo* info, PlotDataMapRef& plot_da
       auto fmtu_start = std::chrono::high_resolution_clock::now();
 #endif
 
-      // extract the message-id for which the FMTU-message is defined and store
-      // FMTU
+      // extract the message-id for which the FMTU-message is defined and store FMTU
       const uint8_t msg_id = ((struct log_Format_Units*)(&(buf[total_bytes_used])))->format_type;
       has_fmtu[msg_id] = true;
       struct log_Format_Units& fmtu = format_units[msg_id];
